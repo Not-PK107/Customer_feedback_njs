@@ -52,7 +52,7 @@ An in-memory Customer Feedback Analysis SaaS application built from scratch with
 | `CATALYST_ENVIRONMENT` | Optional | Catalyst environment header (`Development` or `Production`) |
 | `CATALYST_API_DOMAIN` | Optional | Override Catalyst API base URL (defaults to `https://api.catalyst.zoho.<DC>`) |
 | `ZIA_TEXT_ANALYTICS_PATH` | Optional | Override Zia path (defaults to `ml/text-analytics`) |
-| `ZIA_ORG_ID` | Optional | Numeric Catalyst Org ID if the project is in a non-default Org |
+| `CATALYST_ORG_ID` | Optional | Numeric Catalyst Org ID if the project is in a non-default Org |
 | `ZIA_BATCH_CONCURRENCY` | Optional | Concurrent Zia requests (default `5`) |
 
 > **Security Note:** Never prefix any of these variables with `NEXT_PUBLIC_`. All Zoho credentials remain strictly on the server inside Next.js Route Handlers.

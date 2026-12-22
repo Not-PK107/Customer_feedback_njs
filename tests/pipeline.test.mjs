@@ -87,7 +87,7 @@ test("Zia Text Analytics analyzes extracted records and keeps credentials server
   const originalFetch = global.fetch;
 
   process.env.ZOHO_ACCESS_TOKEN = "mock-token-never-exposed";
-  process.env.CATALYST_PROJECT_ID = "123456789";
+  process.env.PROJECT_ID = "123456789";
 
   const sampleRecords = [
     {

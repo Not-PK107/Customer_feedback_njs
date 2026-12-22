@@ -11,7 +11,7 @@ An in-memory Customer Feedback Analysis SaaS application built from scratch with
   - Parses CSV with `papaparse`, skips empty rows, and rejects malformed quotes/headers.
   - Deduplicates identical feedback text (`lib/csv/dedupe.js`) and extracts normalized records before sending to Zia Text Analytics.
 - **AI Layer (`lib/ai/*`):**
-  - **Zia Text Analytics (`lib/ai/ziaService.js`):** Calls `{CATALYST_API_DOMAIN}/baas/v1/project/{CATALYST_PROJECT_ID}/ml/text-analytics`, splits texts exceeding Zia's 1,500-character limit into chunks without silent truncation, and aggregates sentiment, confidence scores, and keywords.
+  - **Zia Text Analytics (`lib/ai/ziaService.js`):** Calls `{CATALYST_API_DOMAIN}/baas/v1/project/{PROJECT_ID}/ml/text-analytics`, splits texts exceeding Zia's 1,500-character limit into chunks without silent truncation, and aggregates sentiment, confidence scores, and keywords.
 - **Stateless & In-Memory:** No database, no Catalyst Data Store, no Redis, and no persistent storage of uploaded CSVs.
 
 ## Local Development
@@ -48,11 +48,11 @@ An in-memory Customer Feedback Analysis SaaS application built from scratch with
 | `ZOHO_CLIENT_SECRET` | Yes | Zoho OAuth 2.0 Client Secret |
 | `ZOHO_REFRESH_TOKEN` | Yes | Zoho OAuth 2.0 Refresh Token (scope: `ZohoCatalyst.mlkit.READ`) |
 | `ZOHO_ACCESS_TOKEN` | Optional | Direct short-lived OAuth token (overrides refresh flow for testing) |
-| `CATALYST_PROJECT_ID` | Yes | Numeric Catalyst Project ID |
+| `PROJECT_ID` | Yes | Numeric Catalyst Project ID |
 | `CATALYST_ENVIRONMENT` | Optional | Catalyst environment header (`Development` or `Production`) |
 | `CATALYST_API_DOMAIN` | Optional | Override Catalyst API base URL (defaults to `https://api.catalyst.zoho.<DC>`) |
 | `ZIA_TEXT_ANALYTICS_PATH` | Optional | Override Zia path (defaults to `ml/text-analytics`) |
-| `CATALYST_ORG_ID` | Optional | Numeric Catalyst Org ID if the project is in a non-default Org |
+| `ORG_ID` | Optional | Numeric Catalyst Org ID if the project is in a non-default Org |
 | `ZIA_BATCH_CONCURRENCY` | Optional | Concurrent Zia requests (default `5`) |
 
 > **Security Note:** Never prefix any of these variables with `NEXT_PUBLIC_`. All Zoho credentials remain strictly on the server inside Next.js Route Handlers.
@@ -64,7 +64,7 @@ An in-memory Customer Feedback Analysis SaaS application built from scratch with
    ```bash
    catalyst slate:link --source /Users/pritesh-si3809/ideaprojects/custm_fdbck --name custm-fdbck --framework nextjs -ni
    ```
-3. Configure your server-side environment variables (`ZOHO_DC`, `ZOHO_CLIENT_ID`, `ZOHO_CLIENT_SECRET`, `ZOHO_REFRESH_TOKEN`, `CATALYST_PROJECT_ID`, etc.) in your Catalyst Slate deployment environment.
+3. Configure your server-side environment variables (`ZOHO_DC`, `ZOHO_CLIENT_ID`, `ZOHO_CLIENT_SECRET`, `ZOHO_REFRESH_TOKEN`, `PROJECT_ID`, etc.) in your Catalyst Slate deployment environment.
 4. Test locally with `catalyst serve`, then deploy to Development when ready:
    ```bash
    catalyst deploy slate custm-fdbck -ni

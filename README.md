@@ -35,16 +35,10 @@ node --test tests/pipeline.test.mjs && npm run lint && npm run build
 
 > Never prefix these with `NEXT_PUBLIC_`. All Zoho credentials stay strictly on the server in Next.js Route Handlers.
 
-## Deploying to Zoho Catalyst Slate
+## Deploying via Zoho Catalyst Slate UI
 
-1. **Activate Slate:** In the **Catalyst Console**, open your project → **Slate** → **Start Exploring**.
-2. **Link the Next.js App:**
-   ```bash
-   catalyst slate:link --source /Users/pritesh-si3809/ideaprojects/custm_fdbck --name custm-fdbck --framework nextjs -ni
-   ```
-3. **Configure Environment Variables:** Add `ZOHO_DC`, `ZOHO_CLIENT_ID`, `ZOHO_CLIENT_SECRET`, `ZOHO_REFRESH_TOKEN`, `PROJECT_ID`, `ORG_ID`, and `API_DOMAIN` in your Slate deployment settings.
-4. **Test Locally & Deploy:**
-   ```bash
-   catalyst serve
-   catalyst deploy slate custm-fdbck -ni
-   ```
+1. **Push to Git:** Push this project to your GitHub / GitLab / Bitbucket repository (ensure `.env.local` is gitignored).
+2. **Open Slate in Catalyst Console:** Go to your Catalyst project → **Slate** (left sidebar) → click **Start Exploring** (if first time) → **Create Slate App** / **New Deployment**.
+3. **Connect Repository:** Authorize your Git provider, select this repository and branch, and set **Framework** to **Next.js** (Build command: `npm run build`).
+4. **Add Environment Variables:** Under **Environment Variables** in the Slate setup/settings UI, add `ZOHO_DC`, `ZOHO_CLIENT_ID`, `ZOHO_CLIENT_SECRET`, `ZOHO_REFRESH_TOKEN`, `PROJECT_ID`, `ORG_ID`, and `API_DOMAIN`.
+5. **Deploy:** Click **Deploy** — Slate will build and publish your app to `https://<your-app>.onslate.<dc>` (auto-redeploying on future pushes).

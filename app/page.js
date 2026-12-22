@@ -1,21 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import Sidebar from "@/components/Sidebar";
 import TopBar from "@/components/TopBar";
-import OverviewView from "@/components/OverviewView";
 import UploadView from "@/components/UploadView";
 import TextAnalysisView from "@/components/TextAnalysisView";
-import ResultsView from "@/components/ResultsView";
 import { createFixedBatches } from "@/lib/csv/batcher";
 import { deduplicateFeedbackRecords } from "@/lib/csv/dedupe";
-import {
-  buildNormalizedAnalysisResult,
-  buildZiaInsightsSummary,
-} from "@/lib/ai/types";
+import { buildNormalizedAnalysisResult, buildZiaInsightsSummary } from "@/lib/ai/types";
 
 const PARALLEL_CONCURRENCY = 4;
 const ZIA_CHUNK_SIZE = 40;
+const REPORT_STORAGE_KEY = "feedback-analyzer-report";
 
 function mergeZiaChunkResults(records, totalBatches, warnings) {
   const insights = buildZiaInsightsSummary(records);
@@ -37,19 +34,16 @@ function mergeZiaChunkResults(records, totalBatches, warnings) {
 }
 
 export default function DashboardPage() {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState("upload");
   const [parsedCsv, setParsedCsv] = useState(null);
   const [fileName, setFileName] = useState("");
   const [mapping, setMapping] = useState({
     feedbackColumn: "",
-    productColumn: "",
-    ratingColumn: "",
-    dateColumn: "",
   });
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisProgress, setAnalysisProgress] = useState(null);
   const [errorMessage, setErrorMessage] = useState("");
-  const [analysisResult, setAnalysisResult] = useState(null);
   const [isAnalyzingText, setIsAnalyzingText] = useState(false);
   const [textError, setTextError] = useState("");
   const [textAnalysisResult, setTextAnalysisResult] = useState(null);
@@ -100,15 +94,33 @@ export default function DashboardPage() {
   const handleCsvLoaded = ({ fileName: name, parsed }) => {
     setFileName(name);
     setParsedCsv(parsed);
-    setMapping(
-      parsed.suggestedMapping || {
-        feedbackColumn: parsed.headers[0] || "",
-        productColumn: "",
-        ratingColumn: "",
-        dateColumn: "",
-      }
-    );
+    setMapping({
+      feedbackColumn:
+        parsed.suggestedMapping?.feedbackColumn || parsed.headers[0] || "",
+    });
     setErrorMessage("");
+  };
+
+  const handleClearCsv = () => {
+    setFileName("");
+    setParsedCsv(null);
+    setMapping({ feedbackColumn: "" });
+    setErrorMessage("");
+  };
+
+  const navigateToReport = (result) => {
+    try {
+      window.sessionStorage.setItem(
+        REPORT_STORAGE_KEY,
+        JSON.stringify({
+          fileName,
+          result,
+        })
+      );
+    } catch {
+      // Ignore storage quota errors
+    }
+    router.push("/report");
   };
 
   const handleRunTextAnalysis = async ({ text }) => {
@@ -222,7 +234,7 @@ export default function DashboardPage() {
           );
         }
 
-        setAnalysisResult(singleResult);
+        navigateToReport(singleResult);
         return;
       }
 
@@ -353,7 +365,9 @@ export default function DashboardPage() {
         allWarnings
       );
 
-      setAnalysisResult(finalResult);
+      if (!firstFatalError) {
+        navigateToReport(finalResult);
+      }
     } catch (err) {
       setErrorMessage(err?.message || "Unexpected error running analysis.");
     } finally {
@@ -368,14 +382,12 @@ export default function DashboardPage() {
       <Sidebar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
-        hasResults={Boolean(analysisResult)}
         healthData={healthData}
       />
 
       <div className="flex-1 flex flex-col min-w-0">
         <TopBar
           activeTab={activeTab}
-          analysisResult={analysisResult}
           fileName={fileName}
           theme={theme}
           onToggleTheme={handleToggleTheme}
@@ -384,39 +396,19 @@ export default function DashboardPage() {
 
         <main className="flex-1 p-6 max-w-7xl w-full mx-auto">
           {activeTab === "upload" && (
-            <div className="space-y-8">
-              <UploadView
-                parsedCsv={parsedCsv}
-                fileName={fileName}
-                mapping={mapping}
-                isAnalyzing={isAnalyzing}
-                analysisProgress={analysisProgress}
-                errorMessage={errorMessage}
-                onCsvLoaded={handleCsvLoaded}
-                onMappingChange={setMapping}
-                onRunAnalysis={handleRunAnalysis}
-                onStopAnalysis={handleStopAnalysis}
-              />
-
-              {analysisResult && (
-                <section className="pt-4 border-t border-zinc-200 dark:border-zinc-800/80 space-y-4">
-                  <div>
-                    <h2 className="text-base font-semibold text-zinc-900 dark:text-white tracking-tight">
-                      Analysis Overview
-                    </h2>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                      Sentiment breakdown, common themes, and summary for the
-                      analyzed dataset
-                    </p>
-                  </div>
-                  <OverviewView
-                    analysisResult={analysisResult}
-                    onGoToUpload={() => setActiveTab("upload")}
-                    onGoToResults={() => setActiveTab("results")}
-                  />
-                </section>
-              )}
-            </div>
+            <UploadView
+              parsedCsv={parsedCsv}
+              fileName={fileName}
+              mapping={mapping}
+              isAnalyzing={isAnalyzing}
+              analysisProgress={analysisProgress}
+              errorMessage={errorMessage}
+              onCsvLoaded={handleCsvLoaded}
+              onClearCsv={handleClearCsv}
+              onMappingChange={setMapping}
+              onRunAnalysis={handleRunAnalysis}
+              onStopAnalysis={handleStopAnalysis}
+            />
           )}
 
           {activeTab === "text" && (
@@ -429,13 +421,6 @@ export default function DashboardPage() {
                 setTextAnalysisResult(null);
                 setTextError("");
               }}
-            />
-          )}
-
-          {activeTab === "results" && (
-            <ResultsView
-              analysisResult={analysisResult}
-              onGoToUpload={() => setActiveTab("upload")}
             />
           )}
         </main>

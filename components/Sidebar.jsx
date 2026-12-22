@@ -3,21 +3,18 @@
 import {
   UploadCloud,
   MessageSquareText,
-  BarChart3,
   Sparkles,
   ChevronRight,
 } from "lucide-react";
 
 const WORKSPACE_ITEMS = [
-  { id: "upload", label: "Feedback Upload", icon: UploadCloud },
+  { id: "upload", label: "Import CSV", icon: UploadCloud },
   { id: "text", label: "Quick Text Analysis", icon: MessageSquareText },
-  { id: "results", label: "Analysis Results", icon: BarChart3 },
 ];
 
 export default function Sidebar({
   activeTab,
   onSelectTab,
-  hasResults,
   healthData,
 }) {
   const ziaReady = Boolean(healthData?.config?.ziaConfigured);
@@ -46,12 +43,8 @@ export default function Sidebar({
           />
           <span>{item.label}</span>
         </span>
-        {item.id === "results" && hasResults ? (
-          <span className="h-2 w-2 rounded-full bg-emerald-500 ring-4 ring-emerald-500/20" />
-        ) : (
-          isActive && (
-            <ChevronRight className="h-3.5 w-3.5 text-indigo-500/70" />
-          )
+        {isActive && (
+          <ChevronRight className="h-3.5 w-3.5 text-indigo-500/70" />
         )}
       </button>
     );

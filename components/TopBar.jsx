@@ -4,17 +4,12 @@ import { Cpu, FileSpreadsheet, Moon, Sun, UploadCloud } from "lucide-react";
 
 const TITLES = {
   upload: {
-    title: "Feedback Upload & Overview",
-    subtitle:
-      "Validate CSVs, map columns, and view sentiment distribution & executive summary",
+    title: "Import CSV",
+    subtitle: "Upload a customer feedback CSV, select the feedback column, and run analysis",
   },
   text: {
     title: "Quick Text Analysis",
     subtitle: "Analyze individual customer feedback text in real time with Zia",
-  },
-  results: {
-    title: "Analysis Results",
-    subtitle: "Per-record sentiment classifications, confidence scores, and action items",
   },
 };
 

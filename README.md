@@ -30,8 +30,8 @@ node --test tests/pipeline.test.mjs && npm run lint && npm run build
 | `ZOHO_CLIENT_SECRET` | Yes | Zoho OAuth 2.0 Client Secret |
 | `ZOHO_REFRESH_TOKEN` | Yes | Refresh Token with scope `ZohoCatalyst.mlkit.READ` |
 | `PROJECT_ID` | Yes | Numeric Catalyst Project ID |
-| `ORG_ID` | Optional | Numeric Catalyst Org ID (required if project is in a non-default Org) |
-| `API_DOMAIN` | Optional | Catalyst API base URL (e.g. `https://api.catalyst.zoho.in`) |
+| `ORG_ID` | Yes | Numeric Catalyst Org ID (required if project is in a non-default Org) |
+| `API_DOMAIN` | Yes | Catalyst API base URL (e.g. `https://api.catalyst.zoho.in`) |
 
 > Never prefix these with `NEXT_PUBLIC_`. All Zoho credentials stay strictly on the server in Next.js Route Handlers.
 

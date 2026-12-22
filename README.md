@@ -11,7 +11,7 @@ An in-memory Customer Feedback Analysis SaaS application built from scratch with
   - Parses CSV with `papaparse`, skips empty rows, and rejects malformed quotes/headers.
   - Deduplicates identical feedback text (`lib/csv/dedupe.js`) and extracts normalized records before sending to Zia Text Analytics.
 - **AI Layer (`lib/ai/*`):**
-  - **Zia Text Analytics (`lib/ai/ziaService.js`):** Calls `{CATALYST_API_DOMAIN}/baas/v1/project/{PROJECT_ID}/ml/text-analytics`, splits texts exceeding Zia's 1,500-character limit into chunks without silent truncation, and aggregates sentiment, confidence scores, and keywords.
+  - **Zia Text Analytics (`lib/ai/ziaService.js`):** Calls `{API_DOMAIN}/baas/v1/project/{PROJECT_ID}/ml/text-analytics`, splits texts exceeding Zia's 1,500-character limit into chunks without silent truncation, and aggregates sentiment, confidence scores, and keywords.
 - **Stateless & In-Memory:** No database, no Catalyst Data Store, no Redis, and no persistent storage of uploaded CSVs.
 
 ## Local Development
@@ -50,7 +50,7 @@ An in-memory Customer Feedback Analysis SaaS application built from scratch with
 | `ZOHO_ACCESS_TOKEN` | Optional | Direct short-lived OAuth token (overrides refresh flow for testing) |
 | `PROJECT_ID` | Yes | Numeric Catalyst Project ID |
 | `CATALYST_ENVIRONMENT` | Optional | Catalyst environment header (`Development` or `Production`) |
-| `CATALYST_API_DOMAIN` | Optional | Override Catalyst API base URL (defaults to `https://api.catalyst.zoho.<DC>`) |
+| `API_DOMAIN` | Optional | Override Catalyst API base URL (defaults to `https://api.catalyst.zoho.<DC>`) |
 | `ZIA_TEXT_ANALYTICS_PATH` | Optional | Override Zia path (defaults to `ml/text-analytics`) |
 | `ORG_ID` | Optional | Numeric Catalyst Org ID if the project is in a non-default Org |
 | `ZIA_BATCH_CONCURRENCY` | Optional | Concurrent Zia requests (default `5`) |

@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { analyzeFeedbackWithModel } from "@/lib/ai";
 import { extractFeedbackRecords, parseCsvText } from "@/lib/csv/parser";
 
+export const dynamic = "force-dynamic";
+
 export async function POST(request) {
   try {
     const body = await request.json();
@@ -52,6 +54,7 @@ export async function POST(request) {
     return NextResponse.json({ ok: true, result });
   } catch (error) {
     const message = error?.message || "Unexpected error during analysis.";
+    console.error("[/api/analyze] Error:", message);
     const isConfigError =
       message.includes("not configured") ||
       message.includes("Unsupported AI model");

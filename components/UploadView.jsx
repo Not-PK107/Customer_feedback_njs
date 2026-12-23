@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   UploadCloud,
   FileSpreadsheet,
@@ -89,11 +89,15 @@ export default function UploadView({
     if (file) handleFile(file);
   };
 
-  const extractionPreview = parsedCsv
-    ? extractFeedbackRecords(parsedCsv.rows, {
-        feedbackColumn: mapping.feedbackColumn,
-      })
-    : null;
+  const extractionPreview = useMemo(
+    () =>
+      parsedCsv
+        ? extractFeedbackRecords(parsedCsv.rows, {
+            feedbackColumn: mapping.feedbackColumn,
+          })
+        : null,
+    [parsedCsv, mapping.feedbackColumn]
+  );
 
   const displayError = localError || errorMessage;
 
@@ -125,6 +129,9 @@ export default function UploadView({
           </div>
 
           <div
+            role="button"
+            tabIndex={0}
+            aria-label="Upload customer feedback CSV file"
             onDragOver={(e) => {
               e.preventDefault();
               setDragActive(true);
@@ -132,7 +139,13 @@ export default function UploadView({
             onDragLeave={() => setDragActive(false)}
             onDrop={handleDrop}
             onClick={() => fileInputRef.current?.click()}
-            className={`border-2 border-dashed rounded-xl p-10 text-center cursor-pointer transition-all ${
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                fileInputRef.current?.click();
+              }
+            }}
+            className={`border-2 border-dashed rounded-xl p-10 text-center cursor-pointer transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
               dragActive
                 ? "border-indigo-500 bg-indigo-500/10"
                 : "border-zinc-300 dark:border-zinc-700/80 hover:border-indigo-500/60 hover:bg-zinc-50 dark:hover:bg-zinc-800/40"

@@ -7,7 +7,11 @@ import TopBar from "@/components/TopBar";
 import UploadView from "@/components/UploadView";
 import TextAnalysisView from "@/components/TextAnalysisView";
 import { createFixedBatches } from "@/lib/csv/batcher";
-import { deduplicateFeedbackRecords } from "@/lib/csv/dedupe";
+import {
+  deduplicateFeedbackRecords,
+  normalizeFeedbackKey,
+} from "@/lib/csv/dedupe";
+import { useTheme } from "@/lib/hooks/useTheme";
 import { buildNormalizedAnalysisResult, buildZiaInsightsSummary } from "@/lib/ai/types";
 
 const PARALLEL_CONCURRENCY = 4;
@@ -20,6 +24,7 @@ function mergeZiaChunkResults(records, totalBatches, warnings) {
   return buildNormalizedAnalysisResult({
     modelId: "zia",
     records,
+    metrics: insights.metrics,
     commonThemes: insights.commonThemes,
     recurringComplaints: insights.recurringComplaints,
     positiveAspects: insights.positiveAspects,
@@ -48,33 +53,10 @@ export default function DashboardPage() {
   const [textError, setTextError] = useState("");
   const [textAnalysisResult, setTextAnalysisResult] = useState(null);
   const [healthData, setHealthData] = useState(null);
-  const [theme, setTheme] = useState("dark");
+  const { theme, toggleTheme: handleToggleTheme } = useTheme();
 
   const stopRequestedRef = useRef(false);
   const activeControllersRef = useRef(new Set());
-
-  useEffect(() => {
-    const saved =
-      typeof window !== "undefined"
-        ? window.localStorage.getItem("feedback-analyzer-theme")
-        : null;
-    const initial = saved === "light" ? "light" : "dark";
-    document.documentElement.classList.toggle("dark", initial === "dark");
-    if (initial !== "dark") {
-      Promise.resolve().then(() => setTheme(initial));
-    }
-  }, []);
-
-  const handleToggleTheme = () => {
-    const next = theme === "dark" ? "light" : "dark";
-    setTheme(next);
-    document.documentElement.classList.toggle("dark", next === "dark");
-    try {
-      window.localStorage.setItem("feedback-analyzer-theme", next);
-    } catch {
-      // Ignore storage errors
-    }
-  };
 
   useEffect(() => {
     let active = true;
@@ -109,16 +91,18 @@ export default function DashboardPage() {
   };
 
   const navigateToReport = (result) => {
+    const payload = { fileName, result };
+    if (typeof window !== "undefined") {
+      window.__feedbackReportCache = payload;
+    }
     try {
       window.sessionStorage.setItem(
         REPORT_STORAGE_KEY,
-        JSON.stringify({
-          fileName,
-          result,
-        })
+        JSON.stringify(payload)
       );
     } catch {
-      // Ignore storage quota errors
+      // Large 10k+ row reports may exceed sessionStorage 5MB quota;
+      // window.__feedbackReportCache preserves the full report for router.push("/report").
     }
     router.push("/report");
   };
@@ -332,16 +316,12 @@ export default function DashboardPage() {
         finalRecords = allExpanded;
       } else {
         const completedTexts = new Set(
-          analyzedWorkRecords.map((r) =>
-            r.text.trim().replace(/\s+/g, " ").toLowerCase()
-          )
+          analyzedWorkRecords.map((r) => normalizeFeedbackKey(r.text))
         );
         finalRecords = allExpanded.filter(
           (r) =>
             completedIds.has(r.id) ||
-            completedTexts.has(
-              r.text.trim().replace(/\s+/g, " ").toLowerCase()
-            )
+            completedTexts.has(normalizeFeedbackKey(r.text))
         );
       }
 

@@ -18,8 +18,6 @@ const SENTIMENT_BADGE = {
     "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/25",
   Neutral:
     "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25",
-  Aggregated:
-    "bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/25",
 };
 
 const PAGE_SIZE = 50;
@@ -31,10 +29,10 @@ export default function ResultsView({ analysisResult, onGoToUpload }) {
 
   const filteredRecords = useMemo(() => {
     if (!analysisResult?.records) return [];
+    const q = searchQuery.trim().toLowerCase();
     return analysisResult.records.filter((rec) => {
       const matchesSentiment =
         sentimentFilter === "All" || rec.sentiment === sentimentFilter;
-      const q = searchQuery.trim().toLowerCase();
       const matchesQuery =
         !q ||
         rec.text.toLowerCase().includes(q) ||

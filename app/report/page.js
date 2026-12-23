@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Moon, Sun, Sparkles, UploadCloud } from "lucide-react";
 import OverviewView from "@/components/OverviewView";
 import ResultsView from "@/components/ResultsView";
+import { useTheme } from "@/lib/hooks/useTheme";
 
 const REPORT_STORAGE_KEY = "feedback-analyzer-report";
 
@@ -12,43 +13,28 @@ export default function ReportPage() {
   const router = useRouter();
   const [report, setReport] = useState(null);
   const [loaded, setLoaded] = useState(false);
-  const [theme, setTheme] = useState("dark");
+  const { theme, toggleTheme: handleToggleTheme } = useTheme();
 
   useEffect(() => {
-    const savedTheme =
-      typeof window !== "undefined"
-        ? window.localStorage.getItem("feedback-analyzer-theme")
-        : null;
-    const initial = savedTheme === "light" ? "light" : "dark";
-    document.documentElement.classList.toggle("dark", initial === "dark");
+    let parsedReport =
+      typeof window !== "undefined" ? window.__feedbackReportCache || null : null;
 
-    let parsedReport = null;
-    try {
-      const raw = window.sessionStorage.getItem(REPORT_STORAGE_KEY);
-      if (raw) {
-        parsedReport = JSON.parse(raw);
+    if (!parsedReport) {
+      try {
+        const raw = window.sessionStorage.getItem(REPORT_STORAGE_KEY);
+        if (raw) {
+          parsedReport = JSON.parse(raw);
+        }
+      } catch {
+        parsedReport = null;
       }
-    } catch {
-      parsedReport = null;
     }
 
     Promise.resolve().then(() => {
-      if (initial !== "dark") setTheme(initial);
       setReport(parsedReport);
       setLoaded(true);
     });
   }, []);
-
-  const handleToggleTheme = () => {
-    const next = theme === "dark" ? "light" : "dark";
-    setTheme(next);
-    document.documentElement.classList.toggle("dark", next === "dark");
-    try {
-      window.localStorage.setItem("feedback-analyzer-theme", next);
-    } catch {
-      // Ignore storage errors
-    }
-  };
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 transition-colors">

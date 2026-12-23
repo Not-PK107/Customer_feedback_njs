@@ -15,15 +15,13 @@ const TITLES = {
 
 export default function TopBar({
   activeTab,
-  analysisResult,
   fileName,
   theme = "dark",
   onToggleTheme,
   onGoToUpload,
 }) {
   const meta = TITLES[activeTab] || TITLES.upload;
-  const activeModelLabel =
-    analysisResult?.model?.name || "Zia Text Analytics";
+  const activeModelLabel = "Zia Text Analytics";
 
   return (
     <header className="sticky top-0 z-20 backdrop-blur-md bg-white/85 dark:bg-zinc-950/85 border-b border-zinc-200 dark:border-zinc-800/80 px-6 py-3.5 flex flex-wrap items-center justify-between gap-4 transition-colors">
